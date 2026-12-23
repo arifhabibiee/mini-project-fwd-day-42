@@ -1,0 +1,56 @@
+Project digital_product_marketplace {
+  database_type: 'MySQL'
+}
+
+Table users {
+  id "int unsigned" [pk, increment, not null]
+  name varchar(100) [not null]
+  email varchar(150) [not null, unique]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table product_categories {
+  id "int unsigned" [pk, increment, not null]
+  name varchar(100) [not null, unique]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+}
+
+Table products {
+  id "int unsigned" [pk, increment, not null]
+  category_id "int unsigned" [not null]
+  seller_id "int unsigned" [not null]
+  name varchar(150) [not null]
+  price decimal(12,2) [not null]
+  stock "int unsigned" [not null, default: 0]
+  created_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+  updated_at timestamp [not null, default: `CURRENT_TIMESTAMP`]
+
+  checks {
+    `price >= 0` [name: 'chk_product_price']
+  }
+
+  indexes {
+    price [name: 'idx_products_price']
+  }
+}
+
+Table transactions {
+  id "int unsigned" [pk, increment, not null]
+  buyer_id "int unsigned" [not null]
+  product_id "int unsigned" [not null]
+  quantity "int unsigned" [not null, default: 1]
+  unit_price decimal(12,2) [not null]
+  transaction_date datetime [not null]
+
+  checks {
+    `quantity > 0` [name: 'chk_transaction_quantity']
+    `unit_price >= 0` [name: 'chk_transaction_price']
+  }
+}
+
+Ref: products.category_id ?> product_categories.id [delete: restrict, update: restrict]
+Ref: products.seller_id ?> users.id [delete: restrict, update: restrict]
+Ref: transactions.buyer_id ?> users.id [delete: restrict, update: restrict]
+Ref: transactions.product_id ?> products.id [delete: restrict, update: restrict]
